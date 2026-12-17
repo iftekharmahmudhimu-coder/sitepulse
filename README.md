@@ -10,6 +10,8 @@ Know **before** your website goes down, and **before** its SSL certificate expir
 
 > Built for freelancers/agencies watching client sites, bloggers, shop owners, and developers who are tired of finding out about an expired certificate from an angry customer.
 
+📸 **Screenshots & product overview:** [docs/product.md](docs/product.md)
+
 ---
 
 ## 🚀 Quick start (normal users — web dashboard)

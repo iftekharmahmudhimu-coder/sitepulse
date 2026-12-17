@@ -30,6 +30,8 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, san
   padding: .6rem .7rem; border: 1px solid var(--border); border-radius: 9px; background: var(--card); color: var(--text); font: inherit; font-weight: 400; width: 100%;
 }
 .field input:focus, .field select:focus, textarea:focus, .toolbar input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.field > span { display: flex; align-items: center; gap: .45rem; }
+.field input[type="checkbox"] { width: auto; accent-color: var(--primary); transform: scale(1.15); flex: none; }
 .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: .55rem 1rem; border-radius: 9px; cursor: pointer; font: inherit; font-size: .92rem; text-decoration: none; display: inline-block; }
 .btn:hover { filter: brightness(1.05); }
 .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
