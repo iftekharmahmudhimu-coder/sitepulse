@@ -175,6 +175,50 @@ src/server.js ──> Express API + SSE ──────────┤
 
 **Privacy:** your site list and history stay in `data/sites.json` on your machine. Checks only talk to the websites you monitor, plus one public RDAP lookup per domain for expiry dates.
 
+## ⚙️ GitHub Action (CI) — also on GitHub Marketplace
+
+The same checker ships as a composite GitHub Action (`action.yml`): add it to
+any workflow (this repo monitors itself hourly with it — see
+`.github/workflows/sitepulse-monitor.yml`) and it fails the build when a site
+is down or its SSL certificate is about to expire. No API key; runs on the
+default Node ≥ 18 hosted runners with no install step.
+
+```yaml
+name: Website & SSL check
+on:
+  schedule:
+    - cron: '23 * * * *'   # hourly
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sitecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: iftekharmahmudhimu-coder/sitepulse@v1
+        with:
+          sites: |
+            example.com
+            https://github.com
+          alert-days: '30'
+          fail-on-down: 'true'
+          fail-on-expiring: 'false'
+```
+
+| Input | Default | Meaning |
+|---|---|---|
+| `sites` | — | Comma/newline-separated websites (`https://` added if missing) |
+| `sites-file` | — | Path in your repo to a `.txt`/`.csv`/`.json` site list (`#` comments ok) |
+| `alert-days` | `30` | Count certs expiring within N days as "expiring" |
+| `fail-on-down` | `true` | Exit 1 if any site is down |
+| `fail-on-expiring` | `false` | Exit 1 if any cert is expiring/expired |
+
+Outputs: `up-count`, `down-count`, `expiring-count`, `expired-count`,
+`total-count` — plus a results table in the job's Step Summary. The action
+performs one-shot checks (no stored history), so the app's free-tier site
+limit doesn't apply to it; use the dashboard/`watch` for historical uptime.
+
 ## 🧪 Tests
 
 ```bash

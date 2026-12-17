@@ -1,0 +1,59 @@
+name: 'SitePulse Monitor'
+author: 'iftekharmahmudhimu-coder'
+description: 'Check websites, SSL certificate expiry and domain expiry in CI. Fails the build when a site is down or its certificate is about to expire — no API key needed.'
+
+branding:
+  icon: 'activity'
+  color: 'blue'
+
+inputs:
+  sites:
+    description: 'Websites to check, comma- or newline-separated (e.g. "example.com, https://github.com"). Domains without https:// get https:// added.'
+    required: false
+    default: ''
+  sites-file:
+    description: 'Path (in your repository) to a file with one website per line (.txt/.csv/.json, # comments allowed), e.g. examples/sites.txt'
+    required: false
+    default: ''
+  alert-days:
+    description: 'Warn/count a certificate as "expiring" when it expires within this many days'
+    required: false
+    default: '30'
+  fail-on-down:
+    description: 'Fail the job if any site is down (HTTP >= 400 or unreachable)'
+    required: false
+    default: 'true'
+  fail-on-expiring:
+    description: 'Fail the job if any SSL certificate expires within alert-days (or has already expired)'
+    required: false
+    default: 'false'
+
+outputs:
+  up-count:
+    description: 'Number of sites that are up'
+    value: ${{ steps.check.outputs.up-count }}
+  down-count:
+    description: 'Number of sites that are down'
+    value: ${{ steps.check.outputs.down-count }}
+  expiring-count:
+    description: 'Number of certificates expiring within alert-days'
+    value: ${{ steps.check.outputs.expiring-count }}
+  expired-count:
+    description: 'Number of already-expired certificates'
+    value: ${{ steps.check.outputs.expired-count }}
+  total-count:
+    description: 'Total sites checked'
+    value: ${{ steps.check.outputs.total-count }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: check
+      shell: bash
+      env:
+        INPUT_SITES: ${{ inputs.sites }}
+        INPUT_SITES_FILE: ${{ inputs.sites-file }}
+        INPUT_ALERT_DAYS: ${{ inputs.alert-days }}
+        INPUT_FAIL_ON_DOWN: ${{ inputs.fail-on-down }}
+        INPUT_FAIL_ON_EXPIRING: ${{ inputs.fail-on-expiring }}
+      run: node "${{ github.action_path }}/scripts/action-check.js"

@@ -1,0 +1,24 @@
+name: SitePulse Monitor
+
+# This repository monitors itself hourly using the action defined in
+# action.yml at the root. Copy this workflow into any repo to use it.
+
+on:
+  schedule:
+    - cron: '23 * * * *' # hourly, at :23
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./ # the SitePulse Monitor action from this repo
+        with:
+          sites-file: examples/sites.txt
+          alert-days: '30'
+          fail-on-down: 'true'
+          fail-on-expiring: 'false'
