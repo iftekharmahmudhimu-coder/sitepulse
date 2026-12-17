@@ -17,7 +17,7 @@ Know **before** your website goes down, and **before** its SSL certificate expir
 You need [Node.js 18+](https://nodejs.org).
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/sitepulse.git
+git clone https://github.com/iftekharmahmudhimu-coder/sitepulse.git
 cd sitepulse
 npm install
 npm start
@@ -31,6 +31,17 @@ Then open **http://localhost:3000** in your browser.
 
 On the very first run the dashboard is seeded with 3 sample sites (Example, Google, GitHub) so you can see it working instantly — just delete them.
 
+## 🌐 Web dashboard
+
+- Big simple **add form** (accepts `yourwebsite.com` — no typing `https://` needed)
+- **Bulk add**: paste many websites at once, one per line
+- Stat cards: watched / online / offline / SSL expiring / average response
+- Per-site cards: online pill, response ms, HTTP code, **SSL countdown box** (green → amber → red → expired), domain expiry, last-checked time, and a **sparkline chart** of response history
+- Search, filter (online / offline / expiring), sort (urgent expiry first by default)
+- **Check now**, **Edit** (name, URL, interval, alert days, pause), **Remove** per site
+- **Live updates** — alerts pop up as toasts without refreshing
+- **Check all now** button, **Export CSV**, dark mode (remembered), fully responsive/mobile-friendly
+
 ## ⌨️ Developer CLI
 
 ```bash
@@ -42,7 +53,7 @@ npm link            # optional: makes `sitepulse` available everywhere
 | Command | What it does |
 |---|---|
 | `sitepulse add example.com` | Add a site + run its first check now |
-| `sitepulse add shop.com --name "My Shop" --interval 15 --alert-days 14 -w https://hooks.example.com/alert` | Add with custom name, 15-min checks, 14-day SSL warning, webhook alerts |
+| `sitepulse add shop.com --name "My Shop" --interval 60 --alert-days 14 -w https://hooks.example.com/alert` | Add with custom name, hourly checks, 14-day SSL warning, webhook alerts |
 | `sitepulse list` | Table of all sites: status, HTTP code, latency, SSL expiry, last checked |
 | `sitepulse list --json` | Machine-readable output for scripts |
 | `sitepulse check` | Check all sites with details (SSL issuer, domain expiry, DNS, redirects) |
@@ -56,7 +67,7 @@ npm link            # optional: makes `sitepulse` available everywhere
 
 **Exit codes:** `check` exits with code `1` if any site is down or its SSL has expired — so cron jobs and CI pipelines can alert on failures.
 
-**Options:** `--interval <minutes>` (1 min … 30 days), `--alert-days <days>` (default 30), `--webhook <url>` receives `POST {"event":"down"|"ssl-warning"|…}` JSON. No key needed — point it at Slack/Discord/Telegram-if-you-like webhooks or your own endpoint.
+**Options:** `--interval <minutes>` (free plan: minimum 60; PRO: from 1), `--alert-days <days>` (default 30), `--webhook <url>` receives a `POST` with JSON like `{"event":"down"|"ssl-warning"|…, "message":"…", "site":{…}}` — point it at your own endpoint/automation. No key needed.
 
 ## ⭐ PRO features & licensing
 
@@ -68,13 +79,11 @@ SitePulse is **free for up to 5 websites with hourly checks**. PRO unlocks:
 | Check interval | ≥ 60 min | **1 minute** |
 | History kept per site | 100 checks | **5,000 checks** |
 | Alerts | Dashboard + per-site webhook | **+ Email (own SMTP), Telegram (own bot), daily digest** |
-| Uptime analytics | — | **Uptime %, p95 latency, downtime estimates (30d)** |
+| Uptime analytics | — | **Uptime %, p95 latency, downtime estimates** |
 | Client reports | — | **Printable HTML report (→ PDF)** |
 | Public status page | — | **Token link with names + up/down only** |
 
-Licensing is **offline and signed** (Ed25519): keys look like `SP1.eyJ…`, are verified by the public key embedded in the app, and need **no server and no API key** from anyone.
-
-### For users — activate PRO
+A Pro key (`SP1.…`) activates offline on your machine — no server and no API key needed:
 
 ```bash
 sitepulse license activate SP1.your-key-here
@@ -83,7 +92,7 @@ sitepulse license deactivate
 # …or paste the key into the ⭐ PRO panel in the web dashboard
 ```
 
-### PRO commands
+PRO commands:
 
 ```bash
 # Alert channels — you supply your OWN bot/SMTP, SitePulse hosts nothing
@@ -99,83 +108,7 @@ sitepulse status-page enable             # prints a shareable /status.html?token
 sitepulse status-page disable|show
 ```
 
-### For the author — issue keys (how you get paid)
-
-One-time setup creates your signing keypair (private key stays in the git-ignored
-`.sitepulse-license-private.pem` — **back it up, never commit/share it**; only the
-public key is embedded in the app):
-
-```bash
-npm run license:setup     # already done for this repo — re-run anytime, it's safe
-npm run license:generate -- --name "Jane Doe" --email jane@example.com --plan yearly
-npm run license:generate -- --name "Owner" --email you@example.com --plan lifetime
-npm run license:generate -- --email a@b.com --plan monthly    # 30 days
-```
-
-Suggested pricing: **PRO Lifetime $19** (early-bird, normal $29) and/or **PRO
-Yearly $12/year**, sold via Gumroad, Lemon Squeezy, Polar, or GitHub Sponsors —
-paste your product URL into `UPGRADE_URL` at the top of `public/app.js` and the
-dashboard's Upgrade buttons will link straight to checkout. Pre-generate keys
-in bulk (`license:generate`, one per line) and upload them as the product's
-license-key list; those platforms deliver a unique key automatically after
-payment, and buyers activate it here — no server for you to run. Larger agency
-packs (10 client sites etc.) are just higher-limit keys if you later add plans.
-
-### Where is my data?
-
-`data/sites.json` in the folder you run the command from (override with `SITEPULSE_DATA=/path/to/file.json`). Delete that folder/file to reset everything. It contains your sites and up to 100 past checks per site (used for the response-time chart).
-
-## 🌐 Web dashboard features
-
-- Big simple **add form** (accepts `yourwebsite.com` — no typing `https://` needed)
-- **Bulk add**: paste many websites at once, one per line
-- Stat cards: watched / online / offline / SSL expiring / average response
-- Per-site cards: online pill, response ms, HTTP code, **SSL countdown box** (green → amber → red → expired), domain expiry, last-checked time, and a **sparkline chart** of response history
-- Search, filter (online / offline / expiring), sort (urgent expiry first by default)
-- **Check now**, **Edit** (name, URL, interval, alert days, pause), **Remove** per site
-- **Live updates** over Server-Sent Events — alerts pop up as toasts without refreshing
-- **Check all now** button, **Export CSV**, dark mode (remembered), fully responsive/mobile-friendly
-
-## 🔌 REST API (for integrations)
-
-| Endpoint | Description |
-|---|---|
-| `GET /api/health` | `{ ok, sites, uptimeSeconds }` |
-| `GET /api/sites?search=&status=all\|up\|down\|expiring&sort=expiry\|name\|latency\|newest` | List sites (with computed SSL status) |
-| `POST /api/sites` | Add `{ url, name?, intervalMinutes?, alertDays?, webhookUrl? }` — runs an immediate check, returns `201` |
-| `GET /api/sites/:id` | One site |
-| `PATCH /api/sites/:id` | Update name/url/interval/alertDays/webhook/enabled |
-| `DELETE /api/sites/:id` | Remove (+ stops its timer) |
-| `POST /api/sites/:id/check` | Check one site now |
-| `POST /api/check-all` | Check every enabled site |
-| `GET /api/sites/:id/history` | Up to 100 past checks |
-| `POST /api/import` | `{ urls:[…] }` or `{ text:"a.com\nb.com" }` bulk add |
-| `GET /api/export?format=json\|csv` | Download all sites |
-| `GET /api/events` | Server-Sent Events stream of alerts |
-| `GET /api/recent-events` | Last 100 alert events as JSON |
-
-Errors are JSON: `{ "error": "…" }` with `400` invalid input, `404` not found, `409` duplicate site.
-
-## 🏗️ How it works
-
-```
-bin/sitepulse.js ──> src/cli.js ──────────────┐
-                                              ├─> src/lib/store.js    (data/sites.json)
-src/server.js ──> Express API + SSE ──────────┤
-        │                                     └─> src/lib/monitor.js  (per-site timers, alerts, webhooks)
-        └─> public/ (dashboard)                      │
-                                                     └─> src/lib/checker.js
-                                                           ├─ HTTP fetch (status, latency, redirects)
-                                                           ├─ TLS socket → certificate expiry/issuer (src/lib/ssl.js)
-                                                           ├─ RDAP (rdap.org) → domain expiry — no key
-                                                           └─ DNS lookup
-```
-
-**Dependencies (all there is):** `express`, `cors`, `commander`, `chalk`, `ora`, `cli-table3`, `nodemailer` (Pro email alerts). No database, no build step, no frontend framework — vanilla HTML/CSS/JS. Node ≥ 18 (uses built-in `fetch`).
-
-**Privacy:** your site list and history stay in `data/sites.json` on your machine. Checks only talk to the websites you monitor, plus one public RDAP lookup per domain for expiry dates.
-
-## ⚙️ GitHub Action (CI) — also on GitHub Marketplace
+## ⚙️ GitHub Action (CI)
 
 The same checker ships as a composite GitHub Action (`action.yml`): add it to
 any workflow (this repo monitors itself hourly with it — see
@@ -219,31 +152,53 @@ Outputs: `up-count`, `down-count`, `expiring-count`, `expired-count`,
 performs one-shot checks (no stored history), so the app's free-tier site
 limit doesn't apply to it; use the dashboard/`watch` for historical uptime.
 
+## 🔌 REST API (for integrations)
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | `{ ok, sites, uptimeSeconds }` |
+| `GET /api/sites?search=&status=all\|up\|down\|expiring&sort=expiry\|name\|latency\|newest` | List sites (with computed SSL status) |
+| `POST /api/sites` | Add `{ url, name?, intervalMinutes?, alertDays?, webhookUrl? }` — runs an immediate check, returns `201` |
+| `GET /api/sites/:id` | One site |
+| `PATCH /api/sites/:id` | Update name/url/interval/alertDays/webhook/enabled |
+| `DELETE /api/sites/:id` | Remove (+ stops its timer) |
+| `POST /api/sites/:id/check` | Check one site now |
+| `POST /api/check-all` | Check every enabled site |
+| `GET /api/sites/:id/history` | Retained check history for one site |
+| `POST /api/import` | `{ urls:[…] }` or `{ text:"a.com\nb.com" }` bulk add |
+| `GET /api/export?format=json\|csv` | Download all sites |
+| `GET /api/events` | Server-Sent Events stream of alerts |
+| `GET /api/recent-events` | Last 100 alert events as JSON |
+| `GET /api/license` | Current plan and limits |
+
+Errors are JSON: `{ "error": "…", "code": "…" }` with `400` invalid input, `402` PRO feature required, `404` not found, `409` duplicate site.
+
+## 💾 Your data & privacy
+
+Your sites, settings and check history live in one file on your machine:
+
+```
+data/sites.json        # in the folder you run the command from
+```
+
+Override the location with `SITEPULSE_DATA=/path/to/file.json`. Delete the file to reset everything. History kept per site: 100 checks (free) / 5,000 (PRO) — it powers the response-time chart and analytics.
+
+Checks only talk to the websites you monitor, plus one public RDAP lookup per domain for its expiry date. Nothing else leaves your machine.
+
+## 🔍 How checks work
+
+- **HTTP** — status code (redirects followed), latency, final URL
+- **SSL** — certificate expiry, issuer and validity via a direct TLS connection
+- **Domain** — registrar expiry via the public RDAP service (no key needed)
+- **DNS** — resolved addresses for the host
+
+Dependencies are minimal (`express`, `cors`, `commander`, `chalk`, `ora`, `cli-table3`, `nodemailer` for Pro email). No database, no build step, no frontend framework — vanilla HTML/CSS/JS. Node ≥ 18.
+
 ## 🧪 Tests
 
 ```bash
-npm test   # node:test — normalize/SSL math, store CRUD+persistence, checker & API against a local test server (no internet needed)
+npm test   # node:test — no internet needed
 ```
-
-## 💰 Making money with this
-
-This repo already ships the monetization mechanics (free limits + signed Pro
-keys, see the PRO section above). The playbook:
-
-1. **Sell Pro keys** — Gumroad / Lemon Squeezy / Polar product ($19 lifetime or
-   $12/year), pre-generated key list for automatic delivery, `UPGRADE_URL` in
-   `public/app.js` pointing at checkout. Zero hosting cost for you.
-2. **Sell the result, not the tool** — freelancers/agencies pay to watch client
-   sites: run SitePulse for them (their sites on your dashboard + the public
-   status page + monthly HTML report) as a small monthly service.
-3. **Hosted version later** — same engine, server-side multi-user dashboards
-   with email alerts built in (the part agencies hate building themselves).
-4. **GitHub Sponsors** — keep the free core excellent; sponsors fund it while
-   Pro keys cover the rest.
-
-Honest note: publishing the repo earns $0 by itself — the money follows
-distribution (Show HN, r/SideProject, freelancer/hosting communities, a short
-demo video showing an "SSL expires in 3 days 🚨" save).
 
 ## 🤝 Contributing
 
