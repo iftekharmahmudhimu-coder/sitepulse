@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SitePulse — Website &amp; SSL Expiry Monitor</title>
+  <meta name="description" content="Know before your website goes down or your SSL certificate expires. No account, no API key — runs on your own computer." />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💓</text></svg>" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">💓</span>
+      <div>
+        <h1>SitePulse</h1>
+        <p>Website &amp; SSL expiry monitor — know before it breaks</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="checkAllBtn" class="btn btn-secondary" type="button">↻ Check all now</button>
+      <a class="btn btn-ghost" href="/api/export?format=csv" download>⬇ Export CSV</a>
+      <button id="themeToggle" class="btn btn-ghost" type="button" aria-label="Toggle dark mode">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ============ ADD SITE (simple form for normal users) ============ -->
+    <section class="card add-card" aria-labelledby="addHeading">
+      <h2 id="addHeading">➕ Monitor a website</h2>
+      <p class="hint">Type any website address — <b>https:// is added automatically</b>. We'll watch if it's online and warn you before its SSL certificate expires. No account needed.</p>
+      <form id="addForm">
+        <div class="form-row">
+          <label class="field grow">
+            <span>Website address *</span>
+            <input id="inputUrl" type="text" placeholder="yourwebsite.com" autocomplete="off" required />
+          </label>
+          <label class="field">
+            <span>My name for this site (optional)</span>
+            <input id="inputName" type="text" placeholder="My shop, Blog…" autocomplete="off" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            <span>Check every</span>
+            <select id="inputInterval">
+              <option value="5">5 minutes (PRO)</option>
+              <option value="15">15 minutes (PRO)</option>
+              <option value="60" selected>1 hour (recommended)</option>
+              <option value="360">6 hours</option>
+              <option value="1440">Once a day</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Warn me when SSL expires within (days)</span>
+            <input id="inputAlertDays" type="number" value="30" min="0" max="365" />
+          </label>
+          <label class="field grow">
+            <span>Alert webhook URL (optional, advanced)</span>
+            <input id="inputWebhook" type="url" placeholder="https://… (leave empty)" autocomplete="off" />
+          </label>
+        </div>
+        <p id="formError" class="form-error" role="alert" hidden></p>
+        <button class="btn btn-primary btn-big" id="addBtn" type="submit">Start monitoring →</button>
+      </form>
+
+      <div class="bulk-add">
+        <details>
+          <summary>Paste many websites at once (bulk add)</summary>
+          <textarea id="bulkText" rows="4" placeholder="one website per line:&#10;shop.example.com&#10;blog.example.com"></textarea>
+          <button id="bulkBtn" class="btn btn-secondary" type="button">Add all of them</button>
+          <span id="bulkResult" class="bulk-result"></span>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section class="stats" aria-label="Summary">
+      <div class="stat"><span class="stat-num" id="statTotal">–</span><span class="stat-label">Websites watched</span></div>
+      <div class="stat ok"><span class="stat-num" id="statUp">–</span><span class="stat-label">Online now</span></div>
+      <div class="stat bad"><span class="stat-num" id="statDown">–</span><span class="stat-label">Offline</span></div>
+      <div class="stat warn"><span class="stat-num" id="statExpiring">–</span><span class="stat-label">SSL expiring soon</span></div>
+      <div class="stat"><span class="stat-num" id="statAvg">–</span><span class="stat-label">Avg. response</span></div>
+    </section>
+
+    <!-- ============ TOOLBAR ============ -->
+    <section class="toolbar">
+      <input id="searchInput" type="search" placeholder="🔎 Search websites…" aria-label="Search websites" />
+      <select id="filterSelect" aria-label="Filter websites">
+        <option value="all">All websites</option>
+        <option value="up">🟢 Online only</option>
+        <option value="down">🔴 Offline only</option>
+        <option value="expiring">⚠️ SSL expiring soon</option>
+      </select>
+      <select id="sortSelect" aria-label="Sort websites">
+        <option value="expiry">Sort: SSL expires first (urgent)</option>
+        <option value="name">Sort: Name A–Z</option>
+        <option value="latency">Sort: Fastest first</option>
+        <option value="newest">Sort: Newest first</option>
+      </select>
+    </section>
+
+    <p id="loadingMsg" class="loading">Loading your websites…</p>
+
+    <!-- ============ EMPTY STATE ============ -->
+    <section id="emptyState" class="card empty" hidden>
+      <div class="empty-icon">🌐</div>
+      <h2>You're not watching any website yet</h2>
+      <p>Add your first website above — for example your shop, blog, or a client's site.<br />
+         SitePulse will tell you if it goes offline, and warn you <b>before</b> its SSL certificate expires.</p>
+      <button id="sampleBtn" class="btn btn-secondary" type="button">✨ Try with 3 sample websites</button>
+    </section>
+
+    <!-- ============ SITE CARDS ============ -->
+    <section id="siteGrid" class="grid" aria-label="Monitored websites"></section>
+
+    <!-- ============ PRO ============ -->
+    <section class="card pro-card" id="proSection" aria-labelledby="proHeading">
+      <div class="pro-head">
+        <h2 id="proHeading">⭐ SitePulse PRO</h2>
+        <span id="planBadge" class="pill unknown">Free plan</span>
+      </div>
+      <p class="hint" id="licenseInfo">Free: up to 5 websites, hourly checks, dashboard alerts.</p>
+
+      <div class="pro-grid">
+        <div>
+          <h3>Activate your key</h3>
+          <form id="licenseForm" class="license-form">
+            <input id="licenseKeyInput" type="text" placeholder="SP1.eyJ… (paste your Pro key)" autocomplete="off" aria-label="Pro license key" />
+            <button class="btn btn-primary" type="submit">Activate</button>
+            <button class="btn btn-ghost" id="deactivateBtn" type="button" hidden>Deactivate</button>
+          </form>
+          <p id="licenseError" class="form-error" hidden></p>
+
+          <div class="pricing">
+            <div class="price-card">
+              <b>Free</b><span class="price">$0</span>
+              <small>5 sites · hourly checks · web dashboard</small>
+            </div>
+            <div class="price-card featured">
+              <b>PRO Lifetime</b><span class="price">$19 <s>$29</s></span>
+              <small>Pay once, own forever</small>
+              <button class="btn btn-primary btn-small upgrade-btn" type="button">Get Pro →</button>
+            </div>
+            <div class="price-card">
+              <b>PRO Yearly</b><span class="price">$12<span class="per">/year</span></span>
+              <small>Full Pro, renewed yearly</small>
+              <button class="btn btn-secondary btn-small upgrade-btn" type="button">Get Pro →</button>
+            </div>
+          </div>
+
+          <ul class="feature-list" id="featureList">
+            <li data-feature="sites">♾️ Unlimited websites <span class="lock">🔒</span></li>
+            <li data-feature="fast">⚡ Checks every 1 minute <span class="lock">🔒</span></li>
+            <li data-feature="alerts">📲 Email + Telegram alerts &amp; daily digest <span class="lock">🔒</span></li>
+            <li data-feature="analytics">📊 Uptime analytics &amp; client PDF/HTML reports <span class="lock">🔒</span></li>
+            <li data-feature="history">🗄️ 5,000-check history per site <span class="lock">🔒</span></li>
+            <li data-feature="statuspage">🌍 Public status page for your clients <span class="lock">🔒</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Pro alert channels</h3>
+          <p class="hint">Uses <b>your own</b> Telegram bot / SMTP mailbox — SitePulse never sees your traffic data and needs no paid API.</p>
+          <form id="alertsForm">
+            <label class="field"><span><input type="checkbox" id="tgEnabled" /> Telegram alerts</span>
+              <input id="tgToken" type="password" placeholder="Bot token from @BotFather" autocomplete="off" /></label>
+            <label class="field"><span>Telegram chat ID</span>
+              <input id="tgChat" type="text" placeholder="e.g. 123456789" autocomplete="off" /></label>
+            <label class="field"><span><input type="checkbox" id="emailEnabled" /> Email alerts</span>
+              <span class="field-row">
+                <input id="emHost" type="text" placeholder="SMTP host (smtp.gmail.com)" />
+                <input id="emPort" type="number" placeholder="587" style="max-width:90px" />
+              </span></label>
+            <label class="field"><span>SMTP username / password (app password)</span>
+              <span class="field-row">
+                <input id="emUser" type="text" placeholder="you@example.com" autocomplete="off" />
+                <input id="emPass" type="password" placeholder="••••••••" autocomplete="off" />
+              </span></label>
+            <label class="field"><span>Send alerts to</span>
+              <input id="emTo" type="email" placeholder="you@example.com" /></label>
+            <label class="field inline"><input type="checkbox" id="digestEnabled" /> Daily digest at
+              <input id="digestTime" type="time" value="09:00" style="width:auto" /></label>
+            <div class="card-actions">
+              <button class="btn btn-primary btn-small" type="submit">Save alert settings</button>
+              <button class="btn btn-secondary btn-small" id="testAlertsBtn" type="button">✉️ Send test alert</button>
+            </div>
+          </form>
+
+          <h3 style="margin-top:1.2rem">Reports &amp; status page</h3>
+          <div class="card-actions" style="margin-top:0">
+            <a class="btn btn-secondary btn-small" id="reportBtn" href="/api/report?days=30">⬇ Download health report (HTML → PDF)</a>
+            <button class="btn btn-ghost btn-small" id="statusPageBtn" type="button">🌍 Turn on public status page</button>
+          </div>
+          <p class="hint" id="statusPageLink" hidden></p>
+          <div id="analyticsBox" class="analytics-box">📊 Uptime analytics unlock with PRO.</div>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot-note">Everything runs on <b>your own computer</b> — no account, no API key, your website list never leaves this machine.
+       Developers: every feature here is also a command — try <code>sitepulse --help</code> in a terminal.</p>
+  </main>
+
+  <!-- ============ EDIT MODAL ============ -->
+  <dialog id="editDialog" class="modal">
+    <form id="editForm" method="dialog">
+      <h3>Edit website</h3>
+      <label class="field"><span>Name</span><input id="editName" type="text" /></label>
+      <label class="field"><span>Website address</span><input id="editUrl" type="text" /></label>
+      <div class="form-row">
+        <label class="field"><span>Check every (minutes)</span><input id="editInterval" type="number" min="1" /></label>
+        <label class="field"><span>Warn within (days)</span><input id="editAlertDays" type="number" min="0" max="3650" /></label>
+      </div>
+      <label class="field"><span>On / off</span>
+        <select id="editEnabled"><option value="true">Monitoring on</option><option value="false">Paused</option></select>
+      </label>
+      <p id="editError" class="form-error" hidden></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" value="cancel" formnovalidate id="editCancel">Cancel</button>
+        <button class="btn btn-primary" id="editSave" value="save">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

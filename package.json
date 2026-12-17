@@ -1,0 +1,47 @@
+{
+  "name": "sitepulse",
+  "version": "1.0.0",
+  "description": "Website + SSL expiry monitor — developer CLI and simple web dashboard. No API key, no AI, runs 100% locally.",
+  "type": "module",
+  "bin": {
+    "sitepulse": "./bin/sitepulse.js"
+  },
+  "main": "./src/server.js",
+  "exports": {
+    ".": "./src/server.js",
+    "./checker": "./src/lib/checker.js",
+    "./store": "./src/lib/store.js"
+  },
+  "scripts": {
+    "start": "node bin/sitepulse.js serve",
+    "serve": "node bin/sitepulse.js serve",
+    "dev": "node --watch bin/sitepulse.js serve",
+    "cli": "node bin/sitepulse.js",
+    "test": "node --test test/",
+    "license:setup": "node scripts/setup-license.js",
+    "license:generate": "node scripts/generate-license.js",
+    "check": "node --check bin/sitepulse.js && node --check src/cli.js && node --check src/server.js"
+  },
+  "keywords": [
+    "ssl",
+    "certificate",
+    "expiry",
+    "monitor",
+    "uptime",
+    "cli",
+    "dashboard"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "cli-table3": "^0.6.5",
+    "commander": "^12.1.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "nodemailer": "^9.1.1",
+    "ora": "^8.1.0"
+  }
+}

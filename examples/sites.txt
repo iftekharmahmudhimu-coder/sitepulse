@@ -1,0 +1,4 @@
+# One website per line — lines starting with # are ignored by readers, tokens are taken as-is
+example.com
+https://www.google.com
+github.com

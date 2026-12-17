@@ -1,0 +1,9 @@
+node_modules/
+data/
+*.log
+.DS_Store
+.env
+# NEVER commit the license signing private key or issued customer keys
+.sitepulse-license-private.pem
+*.pem
+license-keys/
