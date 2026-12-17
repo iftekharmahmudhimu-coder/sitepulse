@@ -17,7 +17,7 @@
     "serve": "node bin/sitepulse.js serve",
     "dev": "node --watch bin/sitepulse.js serve",
     "cli": "node bin/sitepulse.js",
-    "test": "node --test test/",
+    "test": "node --test",
     "license:setup": "node scripts/setup-license.js",
     "license:generate": "node scripts/generate-license.js",
     "check": "node --check bin/sitepulse.js && node --check src/cli.js && node --check src/server.js"
