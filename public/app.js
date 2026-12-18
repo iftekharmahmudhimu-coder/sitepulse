@@ -3,7 +3,7 @@ const $ = (sel) => document.querySelector(sel);
 /* AUTHOR: paste your Gumroad/Lemon Squeezy/Polar product URL here once
    your Pro product is live, e.g. 'https://yourname.gumroad.com/l/sitepulse-pro'.
    Until then the Upgrade buttons simply explain the plans. */
-const UPGRADE_URL = '';
+const UPGRADE_URL = 'https://cooldude271.gumroad.com/l/sitepulse-pro-lifetime';
 
 let isPro = false;
 let statusPageState = { enabled: false, token: null };
